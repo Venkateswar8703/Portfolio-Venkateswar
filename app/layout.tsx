@@ -5,6 +5,7 @@ import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { BackgroundGrid } from "@/components/BackgroundGrid";
 import { ScrollProgress } from "@/components/ScrollProgress";
+import { InteractiveAvatar } from "@/components/avatar/InteractiveAvatar";
 
 export const viewport: Viewport = {
   themeColor: "#070a12",
@@ -76,6 +77,7 @@ export default function RootLayout({
         <BackgroundGrid />
         <Navbar />
         <main className="flex-1 relative z-10">{children}</main>
+        <InteractiveAvatar />
         <Footer />
       </body>
     </html>
