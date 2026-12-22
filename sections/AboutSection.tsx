@@ -1,140 +1,147 @@
 "use client";
 
-import React from "react";
-import { motion } from "framer-motion";
-import { PERSONAL_INFO } from "@/data/portfolioData";
-import { SectionHeading } from "@/components/SectionHeading";
-import { SpotlightCard } from "@/components/SpotlightCard";
-import { 
-  GraduationCap, 
-  Cpu, 
-  Bot, 
-  Layers, 
-  TrendingUp, 
-  Sparkles,
-  CheckCircle2,
-  Code2
-} from "lucide-react";
+import { useState } from "react";
+import dynamic from "next/dynamic";
+import { AudioLines, Braces, Files, ScanLine, ShieldCheck, Split, Volume2, VolumeX } from "lucide-react";
+import { Modal } from "@/components/Modal";
+import { useAvatarSpeech, QUICK_TOPICS } from "@/lib/hooks/useAvatarSpeech";
+
+const Avatar = dynamic(() => import("@/components/avatar/Avatar3D").then((m) => m.Avatar3D), {
+  ssr: false,
+  loading: () => <div className="loading-avatar mono">Loading avatar…</div>,
+});
+
+const stages = [
+  {
+    name: "Classify",
+    icon: Files,
+    detail: "Identify the type of document in each uploaded claim so the right extraction rules run.",
+    result: "PDF → document type",
+  },
+  {
+    name: "Extract",
+    icon: ScanLine,
+    detail: "Read the text with OCR and pull out fields such as claim numbers, dates, and amounts.",
+    result: "Page images → text fields",
+  },
+  {
+    name: "Validate",
+    icon: ShieldCheck,
+    detail:
+      "Check the extracted values against a Pydantic schema and flag uncertain or incomplete fields.",
+    result: "Fields → validation results",
+  },
+  {
+    name: "Route",
+    icon: Split,
+    detail: "Use LangGraph to carry state across steps. Send uncertain cases to a person for review.",
+    result: "Confidence → review or continue",
+  },
+  {
+    name: "Respond",
+    icon: Braces,
+    detail:
+      "Return the structured claim and its review status through a FastAPI endpoint for downstream systems.",
+    result: "Validated claim → JSON response",
+  },
+];
+
+function Guide({ close }: { close: () => void }) {
+  const { isSpeaking, isMuted, toggleMute, speak, currentText, activeUrl, triggerNextGreeting } =
+    useAvatarSpeech();
+  return (
+    <Modal label="Portfolio guide" close={close}>
+      <div className="guide">
+        <div className="guide-top">
+          <span className="mono">Portfolio guide</span>
+          <button
+            className="round"
+            onClick={toggleMute}
+            aria-label={isMuted ? "Unmute guide" : "Mute guide"}
+          >
+            {isMuted ? <VolumeX /> : <Volume2 />}
+          </button>
+        </div>
+        <button className="guide-face" aria-label="Play greeting" onClick={triggerNextGreeting}>
+          <Avatar isSpeaking={isSpeaking} />
+        </button>
+        <p aria-live="polite">
+          {currentText ||
+            "I’m Venkateswar’s virtual guide. Choose a topic to hear a short introduction, or mute the audio to read along."}
+        </p>
+        {activeUrl && (
+          <a
+            className="accent-link"
+            href={activeUrl}
+            download={activeUrl === "/resume.pdf"}
+            onClick={close}
+          >
+            {activeUrl === "/resume.pdf" ? "Download résumé" : "Visit section"}
+          </a>
+        )}
+        <div className="guide-choices">
+          {QUICK_TOPICS.map((option) => (
+            <button key={option.id} onClick={() => speak(option.text, option.actionUrl)}>
+              {option.label}
+            </button>
+          ))}
+        </div>
+      </div>
+    </Modal>
+  );
+}
 
 export function AboutSection() {
-  const iconMap: Record<string, React.ElementType> = {
-    GraduationCap,
-    Cpu,
-    Bot,
-    Layers,
-    TrendingUp,
-  };
-
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.1,
-      },
-    },
-  };
-
-  const cardVariants = {
-    hidden: { opacity: 0, y: 24 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: { duration: 0.5, ease: "easeOut" },
-    },
-  };
-
+  const [guide, setGuide] = useState(false);
+  const [index, setIndex] = useState(0);
   return (
-    <section id="about" className="py-20 sm:py-28 relative">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <SectionHeading
-          category="About & Positioning"
-          title="Bridging Theoretical Rigor & Production AI Execution"
-          subtitle="How quantitative foundations enable resilient, deterministic, and cost-effective Generative AI systems."
-        />
-
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
-          {/* Left Narrative Box with Spotlight */}
-          <motion.div
-            initial={{ opacity: 0, x: -24 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true, margin: "-80px" }}
-            transition={{ duration: 0.6, ease: "easeOut" }}
-            className="lg:col-span-6 h-full"
-          >
-            <SpotlightCard className="p-6 sm:p-8 flex flex-col justify-between h-full group">
-              <div className="space-y-4">
-                <div className="inline-flex items-center gap-2 text-xs font-mono text-sky-400 font-semibold uppercase tracking-wider">
-                  <Sparkles className="w-4 h-4 animate-pulse" />
-                  <span>Executive Summary</span>
-                </div>
-                
-                <blockquote className="text-base sm:text-lg text-slate-200 font-medium leading-relaxed border-l-2 border-sky-500 pl-4 italic">
-                  &ldquo;{PERSONAL_INFO.aboutText}&rdquo;
-                </blockquote>
-
-                <p className="text-xs sm:text-sm text-slate-300 leading-relaxed font-normal pt-2">
-                  My approach to AI engineering centers on predictability, latency optimization, and robust evaluation. Rather than relying on simple prompt wrappers, I build multi-stage agentic pipelines with structured fallback paths, domain-specific vector indices, and measurable cost reductions.
-                </p>
-              </div>
-
-              {/* Quick Profile Specs */}
-              <div className="mt-8 pt-6 border-t border-slate-800 grid grid-cols-2 gap-4 text-xs font-mono">
-                <div className="p-3 rounded-xl bg-slate-950/60 border border-slate-800/80">
-                  <span className="text-slate-400 block text-[11px]">Current Focus</span>
-                  <span className="text-white font-semibold mt-0.5 block text-xs">LangGraph & Agentic RAG</span>
-                </div>
-                <div className="p-3 rounded-xl bg-slate-950/60 border border-slate-800/80">
-                  <span className="text-slate-400 block text-[11px]">Education</span>
-                  <span className="text-white font-semibold mt-0.5 block text-xs">NIT Warangal (M.Sc.)</span>
-                </div>
-              </div>
-            </SpotlightCard>
-          </motion.div>
-
-          {/* Right Highlight Cards Grid */}
-          <motion.div
-            variants={containerVariants}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, margin: "-80px" }}
-            className="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-4"
-          >
-            {PERSONAL_INFO.aboutHighlights.map((item, idx) => {
-              const Icon = iconMap[item.icon] || Cpu;
-              const isFullWidth = idx === PERSONAL_INFO.aboutHighlights.length - 1;
-
-              return (
-                <motion.div
-                  key={item.title}
-                  variants={cardVariants}
-                  className={isFullWidth ? "sm:col-span-2" : ""}
-                >
-                  <SpotlightCard
-                    className={`p-5 h-full flex flex-col justify-between group ${
-                      isFullWidth ? "bg-gradient-to-r from-slate-900/70 to-slate-950/70 border-slate-700/60" : ""
-                    }`}
-                  >
-                    <div className="flex items-center gap-3 mb-3">
-                      <motion.div
-                        whileHover={{ scale: 1.15, rotate: 6 }}
-                        className="p-2 rounded-xl bg-slate-800/80 border border-slate-700/60 text-sky-400 group-hover:text-sky-300 group-hover:border-sky-500/50 transition-all shadow-inner"
-                      >
-                        <Icon className="w-4 h-4" />
-                      </motion.div>
-                      <h3 className="text-sm font-bold text-white group-hover:text-sky-300 transition-colors">
-                        {item.title}
-                      </h3>
-                    </div>
-
-                    <p className="text-xs text-slate-300 leading-relaxed font-normal">
-                      {item.description}
-                    </p>
-                  </SpotlightCard>
-                </motion.div>
-              );
-            })}
-          </motion.div>
+    <section id="about" className="shell section">
+      <div className="split" data-reveal>
+        <div>
+          <div className="kicker mono">01 / About me</div>
+          <h2>
+            From maths <br />
+            to <em>machines.</em>
+          </h2>
+        </div>
+        <div className="bio">
+          <p>
+            I’m Bapuram Venkateswar Reddy, an AI engineer in India. I studied mathematics at NIT Warangal
+            and started out testing quantitative strategies at WorldQuant BRAIN.
+          </p>
+          <p>
+            Today I build software that can read a claim, search a financial report, or turn hours of
+            video into searchable text. In my claims project, for example, an agent sends uncertain
+            results to a person for review.
+          </p>
+          <button className="guide-launch" onClick={() => setGuide(true)}>
+            <AudioLines size={20} />
+            Meet my virtual guide
+          </button>
+        </div>
+      </div>
+      {guide && <Guide close={() => setGuide(false)} />}
+      <div className="pipeline" id="architecture" data-reveal>
+        <div className="process-head">
+          <h3>Inside a claims pipeline</h3>
+          <span className="mono">Step 0{index + 1} / 05</span>
+        </div>
+        <div className="steps" role="group" aria-label="Select a processing step">
+          {stages.map(({ name, icon: Icon }, i) => (
+            <button key={name} aria-pressed={index === i} aria-label={name} onClick={() => setIndex(i)}>
+              <span>
+                <Icon size={22} />
+              </span>
+              <b>{name}</b>
+            </button>
+          ))}
+        </div>
+        <div className="readout" aria-live="polite" key={index}>
+          <p>
+            <strong>{stages[index].name}</strong>
+            {stages[index].detail}
+          </p>
+          <code>{stages[index].result}</code>
         </div>
       </div>
     </section>

@@ -4,13 +4,9 @@ import "./globals.css";
 import { PERSONAL_INFO } from "@/data/portfolioData";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
-import { BackgroundGrid } from "@/components/BackgroundGrid";
-import { ScrollProgress } from "@/components/ScrollProgress";
-import { AvatarSpeechProvider } from "@/components/avatar/AvatarSpeechProvider";
-import { InteractiveAvatar } from "@/components/avatar/InteractiveAvatar";
 
 export const viewport: Viewport = {
-  themeColor: "#070a12",
+  themeColor: "#06080f",
   colorScheme: "dark",
   width: "device-width",
   initialScale: 1,
@@ -19,6 +15,7 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: `${PERSONAL_INFO.name} | AI Engineer — Generative AI, RAG & Agentic Systems`,
+  alternates: { canonical: "/" },
   description:
     "Production-oriented AI Engineer with a mathematics background from NIT Warangal. Specializing in Generative AI, RAG pipelines, LangGraph multi-agent orchestration, multimodal workflows, and scalable FastAPI backend systems.",
   keywords: [
@@ -40,6 +37,14 @@ export const metadata: Metadata = {
   creator: PERSONAL_INFO.name,
   openGraph: {
     type: "website",
+    images: [
+      {
+        url: "/portfolio-preview.jpg",
+        width: 1200,
+        height: 630,
+        alt: "Venkateswar Reddy, AI Engineer — a trefoil knot drawn with light",
+      },
+    ],
     locale: "en_US",
     url: "/",
     title: `${PERSONAL_INFO.name} | AI Engineer`,
@@ -49,6 +54,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
+    images: ["/portfolio-preview.jpg"],
     title: `${PERSONAL_INFO.name} | AI Engineer`,
     description:
       "AI Engineer specializing in Generative AI, RAG pipelines, agentic orchestration, and scalable backends.",
@@ -67,21 +73,31 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className="dark scroll-smooth">
-      <body className="bg-[#070a12] text-slate-100 min-h-screen flex flex-col font-sans antialiased selection:bg-sky-500/30 selection:text-sky-200">
-        <ScrollProgress />
-        <BackgroundGrid />
+    <html lang="en" className="dark">
+      <head>
+        <link
+          rel="preload"
+          href="/fonts/manrope.woff2"
+          as="font"
+          type="font/woff2"
+          crossOrigin="anonymous"
+        />
+        <link
+          rel="preload"
+          href="/fonts/instrument-serif.woff2"
+          as="font"
+          type="font/woff2"
+          crossOrigin="anonymous"
+        />
+      </head>
+      <body>
+        <a className="skip" href="#projects">
+          Skip to projects
+        </a>
         <Navbar />
-        <AvatarSpeechProvider>
-          <main className="flex-1 relative z-10">{children}</main>
-          <InteractiveAvatar />
-        </AvatarSpeechProvider>
+        <main>{children}</main>
         <Footer />
       </body>
     </html>

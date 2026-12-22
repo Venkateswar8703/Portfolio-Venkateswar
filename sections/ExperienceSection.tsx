@@ -1,27 +1,88 @@
-import React from "react";
-import { EXPERIENCES } from "@/data/portfolioData";
-import { SectionHeading } from "@/components/SectionHeading";
-import { TimelineItem } from "@/components/TimelineItem";
+import { ChevronDown, GraduationCap } from "lucide-react";
+import { EXPERIENCES, EDUCATION, ACHIEVEMENTS, LEADERSHIP } from "@/data/portfolioData";
 
 export function ExperienceSection() {
   return (
-    <section id="experience" className="py-20 sm:py-28 relative">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <SectionHeading
-          category="Experience & Track Record"
-          title="Engineered Impact & Quantitative Experience"
-          subtitle="Direct contributions to enterprise Generative AI systems, multimodal media orchestration, and quantitative strategy research."
-        />
-
-        <div className="mt-12 max-w-4xl mx-auto">
-          {EXPERIENCES.map((exp, idx) => (
-            <TimelineItem
-              key={exp.company}
-              experience={exp}
-              isLast={idx === EXPERIENCES.length - 1}
-            />
+    <section id="experience" className="section shell">
+      <div data-reveal>
+        <div className="kicker mono">03 / Experience</div>
+        <h2>
+          Where I’ve <em>worked.</em>
+        </h2>
+      </div>
+      <div className="roles">
+        {EXPERIENCES.map((role, i) => (
+          <div className="role" key={role.company} data-reveal>
+            <div>
+              <p className="mono">{role.period}</p>
+              <h3>{role.company}</h3>
+              <span>{role.role}</span>
+            </div>
+            <div>
+              <p>
+                {i === 0
+                  ? "I build retrieval and agent workflows with LangGraph, FastAPI, and AWS Bedrock. I also parallelized the processing of speech, images, and video."
+                  : "I built and backtested equity strategies across global markets, looking at how shifts in market conditions affect returns and drawdowns."}
+              </p>
+              <div className="metrics">
+                {[role.metrics[0], role.metrics[i === 0 ? 2 : 1]].map((m) => (
+                  <div key={m.label}>
+                    <strong>{m.value}</strong>
+                    <span>{m.label}</span>
+                  </div>
+                ))}
+              </div>
+              <details>
+                <summary>
+                  Work highlights <ChevronDown />
+                </summary>
+                <ul>
+                  {role.achievements.map((a) => (
+                    <li key={a}>{a}</li>
+                  ))}
+                </ul>
+                <p className="tech">{role.technologies.join("   /   ")}</p>
+              </details>
+            </div>
+          </div>
+        ))}
+      </div>
+      <div className="background-info">
+        <section id="education" data-reveal>
+          <div className="kicker mono">Education</div>
+          <GraduationCap size={40} color="var(--blue)" />
+          <h3>{EDUCATION.institution}</h3>
+          <p>{EDUCATION.degree}</p>
+          <span className="tech">{EDUCATION.period}</span>
+          <details>
+            <summary>
+              Courses and leadership <ChevronDown />
+            </summary>
+            <p>{EDUCATION.coursework.join(", ")}</p>
+            <ul>
+              {LEADERSHIP.map((l) => (
+                <li key={l.role}>
+                  {l.role}, {l.organization} ({l.period})
+                </li>
+              ))}
+            </ul>
+          </details>
+        </section>
+        <section id="achievements" data-reveal>
+          <div className="kicker mono">Recognition</div>
+          {ACHIEVEMENTS.map((a) => (
+            <details key={a.title}>
+              <summary>
+                <span>
+                  {a.title}
+                  <small>{a.subtitle}</small>
+                </span>
+                <ChevronDown />
+              </summary>
+              <p>{a.description}</p>
+            </details>
           ))}
-        </div>
+        </section>
       </div>
     </section>
   );

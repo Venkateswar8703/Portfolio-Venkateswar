@@ -1,88 +1,132 @@
 "use client";
 
-import React, { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { PROJECTS, Project } from "@/data/portfolioData";
-import { SectionHeading } from "@/components/SectionHeading";
-import { ProjectCard } from "@/components/ProjectCard";
-import { Bot, Database, Layers, Eye, Sparkles } from "lucide-react";
+import { useState } from "react";
+import { Github, Minus, Plus } from "lucide-react";
+import { PROJECTS, type Project } from "@/data/portfolioData";
+import { ProjectArt } from "@/components/ProjectArt";
+import { Modal } from "@/components/Modal";
 
-type FilterCategory = "All" | "Agentic AI" | "RAG" | "Full-Stack AI" | "Computer Vision";
-
-const CATEGORIES: { label: FilterCategory; icon?: React.ElementType }[] = [
-  { label: "All" },
-  { label: "Agentic AI", icon: Bot },
-  { label: "RAG", icon: Database },
-  { label: "Full-Stack AI", icon: Layers },
-  { label: "Computer Vision", icon: Eye },
+const categories = ["All", ...Array.from(new Set(PROJECTS.map((p) => p.category)))];
+const titles = [
+  "Multi-agent claims processing",
+  "Financial AI assistant",
+  "ADGM compliance agent",
+  "Logistics AI tracker",
+  "Number plate recognition",
+  "Crowd detection and counting",
+  "DockerForge",
+  "Video-to-text pipeline",
 ];
 
 export function ProjectsSection() {
-  const [selectedCategory, setSelectedCategory] = useState<FilterCategory>("All");
-
-  const filteredProjects =
-    selectedCategory === "All"
-      ? PROJECTS
-      : PROJECTS.filter((p) => p.category === selectedCategory);
-
+  const [category, setCategory] = useState("All");
+  const [all, setAll] = useState(false);
+  const [selected, select] = useState<Project | null>(null);
+  const filtered = PROJECTS.filter((p) => category === "All" || p.category === category);
+  const visible = all ? filtered : filtered.slice(0, 4);
   return (
-    <section id="projects" className="py-20 sm:py-28 relative">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
-          <SectionHeading
-            category="Featured Projects"
-            title="Production-Grade AI & Multimodal Systems"
-            subtitle="Explore end-to-end architectures engineered for accuracy, stateful execution, and real-world deployment."
-          />
-
-          {/* Filter Tabs with Sliding Active Pill */}
-          <div className="flex flex-wrap gap-1.5 p-1.5 rounded-xl bg-slate-900/80 border border-slate-800 self-start md:self-auto backdrop-blur-md shadow-inner">
-            {CATEGORIES.map(({ label, icon: Icon }) => {
-              const isActive = selectedCategory === label;
-              const count =
-                label === "All"
-                  ? PROJECTS.length
-                  : PROJECTS.filter((p) => p.category === label).length;
-
-              return (
-                <button
-                  key={label}
-                  type="button"
-                  onClick={() => setSelectedCategory(label)}
-                  className={`relative inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-mono font-medium transition-colors z-10 ${
-                    isActive
-                      ? "text-white font-semibold"
-                      : "text-slate-400 hover:text-white"
-                  }`}
-                >
-                  {isActive && (
-                    <motion.div
-                      layoutId="activeCategoryPill"
-                      className="absolute inset-0 bg-sky-500 rounded-lg shadow-md shadow-sky-500/25 -z-10"
-                      transition={{ type: "spring", stiffness: 400, damping: 30 }}
-                    />
-                  )}
-                  {Icon && <Icon className="w-3.5 h-3.5" />}
-                  <span>{label}</span>
-                  <span className={`text-[10px] px-1.5 py-0.2 rounded-full ${
-                    isActive ? "bg-sky-600 text-white" : "bg-slate-800 text-slate-400"
-                  }`}>
-                    {count}
-                  </span>
-                </button>
-              );
-            })}
+    <section id="projects" className="section work">
+      <div className="shell">
+        <div className="work-head" data-reveal>
+          <div>
+            <div className="kicker mono">02 / Portfolio</div>
+            <h2>
+              Selected <em>work.</em>
+            </h2>
+          </div>
+          <div className="filters" role="group" aria-label="Filter projects">
+            {categories.map((c) => (
+              <button
+                key={c}
+                aria-pressed={c === category}
+                onClick={() => {
+                  setCategory(c);
+                  setAll(false);
+                }}
+              >
+                {c}
+              </button>
+            ))}
           </div>
         </div>
-
-        {/* Projects Grid with Smooth Layout Animation */}
-        <motion.div layout className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8">
-          <AnimatePresence>
-            {filteredProjects.map((project) => (
-              <ProjectCard key={project.id} project={project} />
-            ))}
-          </AnimatePresence>
-        </motion.div>
+        <div className="project-grid">
+          {visible.map((project) => {
+            const id = PROJECTS.indexOf(project);
+            return (
+              <article key={project.id} className="project">
+                <button
+                  onPointerMove={(e) => {
+                    if (e.pointerType !== "mouse") return;
+                    const button = e.currentTarget;
+                    const rect = button.getBoundingClientRect();
+                    button.style.setProperty(
+                      "--tilt-x",
+                      (0.5 - (e.clientY - rect.top) / rect.height) * 8 + "deg",
+                    );
+                    button.style.setProperty(
+                      "--tilt-y",
+                      ((e.clientX - rect.left) / rect.width - 0.5) * 10 + "deg",
+                    );
+                  }}
+                  onPointerLeave={(e) => {
+                    e.currentTarget.style.removeProperty("--tilt-x");
+                    e.currentTarget.style.removeProperty("--tilt-y");
+                  }}
+                  onClick={() => select(project)}
+                  aria-label={`View ${project.title}`}
+                  aria-haspopup="dialog"
+                >
+                  <ProjectArt id={id} />
+                  <span className="project-info">
+                    <span>
+                      <span className="project-name">{titles[id]}</span>
+                      <span className="tech">{project.technologies.slice(0, 3).join("    /    ")}</span>
+                    </span>
+                    <span className="round">
+                      <Plus />
+                    </span>
+                  </span>
+                </button>
+              </article>
+            );
+          })}
+        </div>
+        {filtered.length > 4 && (
+          <button
+            className="action line all-projects"
+            onClick={() => {
+              if (all) document.getElementById("projects")?.scrollIntoView();
+              setAll(!all);
+            }}
+          >
+            {all ? <Minus size={17} /> : <Plus size={17} />}
+            {all ? "Show fewer projects" : `View all ${filtered.length} projects`}
+          </button>
+        )}
+        {selected && (
+          <Modal label={selected.title} close={() => select(null)}>
+            <div className="case-study">
+              <div className="kicker mono">{selected.category}</div>
+              <h3>{selected.title}</h3>
+              <p>{selected.description}</p>
+              <ul>
+                {selected.capabilities.map((c) => (
+                  <li key={c}>{c}</li>
+                ))}
+              </ul>
+              <p className="tech">{selected.technologies.join("   /   ")}</p>
+              <a
+                href={selected.githubUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="action light"
+              >
+                <Github size={19} />
+                View on GitHub
+              </a>
+            </div>
+          </Modal>
+        )}
       </div>
     </section>
   );

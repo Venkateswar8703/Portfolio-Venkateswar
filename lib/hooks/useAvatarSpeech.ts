@@ -10,9 +10,9 @@ export interface SpeechOption {
 }
 
 export const GREETINGS = [
-  "Hi there! I'm Venkateswar's AI companion. Move your cursor around, I'll track you in real-time!",
+  "Hi! I’m Venkateswar’s virtual guide. Ask me about his projects, background, or how to reach him.",
   "Hey! Welcome to the portfolio. Venkateswar is an AI Engineer specializing in RAG and Agentic systems.",
-  "Hello! Glad you stopped by. Feel free to explore the interactive neural pipelines below!",
+  "Try the interactive claims pipeline in the About section. You can follow a claim from the PDF all the way to a JSON response.",
   "Greetings! Looking for production-grade AI systems? You're in the right place.",
 ];
 
@@ -32,7 +32,7 @@ export const QUICK_TOPICS: SpeechOption[] = [
   {
     id: "resume",
     label: "Download CV",
-    text: "You can download his official résumé directly from the Hero section or from the link in my speech bubble.",
+    text: "Use the download link here to save Venkateswar’s résumé as a PDF.",
     actionUrl: "/resume.pdf",
   },
   {
