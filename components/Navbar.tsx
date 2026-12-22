@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
-import { Menu, X, FileText, Download, ArrowUpRight, Sparkles } from "lucide-react";
+import { Menu, X, FileText, Download, ArrowUpRight, Linkedin } from "lucide-react";
 import { PERSONAL_INFO, NAV_LINKS } from "@/data/portfolioData";
 
 export function Navbar() {
@@ -107,19 +107,34 @@ export function Navbar() {
           })}
         </nav>
 
-        {/* Right CTA / Resume Button */}
-        <div className="hidden sm:flex items-center gap-3">
+        {/* Profile and contact shortcuts */}
+        <div className="flex items-center gap-2 sm:gap-3">
+          <motion.a
+            whileHover={{ scale: 1.03 }}
+            whileTap={{ scale: 0.97 }}
+            href={PERSONAL_INFO.socials.linkedin}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="LinkedIn profile (opens in a new tab)"
+            title="LinkedIn"
+            className="inline-flex items-center justify-center gap-1.5 p-2 sm:px-3 sm:py-1.5 rounded-lg text-xs font-semibold text-sky-300 bg-sky-950/50 border border-sky-800/60 hover:bg-sky-900/50 hover:border-sky-600 transition-colors"
+          >
+            <Linkedin aria-hidden="true" className="w-5 h-5 sm:w-4 sm:h-4" />
+            <span className="hidden sm:inline">LinkedIn</span>
+          </motion.a>
+
           <motion.a
             whileHover={{ scale: 1.03 }}
             whileTap={{ scale: 0.97 }}
             href={PERSONAL_INFO.resumePath}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold text-sky-300 bg-sky-950/50 border border-sky-800/60 hover:bg-sky-900/50 hover:border-sky-600 transition-colors"
+            className="hidden min-[360px]:inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs font-semibold text-sky-300 bg-sky-950/50 border border-sky-800/60 hover:bg-sky-900/50 hover:border-sky-600 transition-colors"
           >
             <FileText className="w-3.5 h-3.5" />
-            <span>View Résumé</span>
-            <ArrowUpRight className="w-3 h-3 opacity-70" />
+            <span className="sm:hidden">CV</span>
+            <span className="hidden sm:inline">View Résumé</span>
+            <ArrowUpRight className="hidden sm:block w-3 h-3 opacity-70" />
           </motion.a>
 
           <motion.a
@@ -127,28 +142,15 @@ export function Navbar() {
             whileTap={{ scale: 0.97 }}
             href="#contact"
             onClick={(e) => handleNavClick(e, "#contact")}
-            className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-xs font-semibold text-white bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 shadow-md shadow-sky-500/25 hover:shadow-sky-500/40 transition-all"
+            className="hidden sm:inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-xs font-semibold text-white bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 shadow-md shadow-sky-500/25 hover:shadow-sky-500/40 transition-all"
           >
             <span>Let&apos;s Talk</span>
           </motion.a>
-        </div>
 
-        {/* Mobile Menu Button */}
-        <div className="flex xl:hidden items-center gap-2">
-          <a
-            href={PERSONAL_INFO.resumePath}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex sm:hidden items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium text-sky-400 bg-sky-950/40 border border-sky-800/40"
-          >
-            <FileText className="w-3.5 h-3.5" />
-            <span>CV</span>
-          </a>
-          
           <button
             type="button"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="p-2 rounded-lg text-slate-400 hover:text-white bg-slate-900 border border-slate-800 focus:outline-none"
+            className="xl:hidden p-2 rounded-lg text-slate-400 hover:text-white bg-slate-900 border border-slate-800 focus:outline-none"
             aria-label="Toggle Navigation Menu"
             aria-expanded={mobileMenuOpen}
           >
