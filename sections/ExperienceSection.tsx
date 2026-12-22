@@ -27,7 +27,24 @@ export function ExperienceSection() {
               <div className="metrics">
                 {[role.metrics[0], role.metrics[i === 0 ? 2 : 1]].map((m) => (
                   <div key={m.label}>
-                    <strong>{m.value}</strong>
+                    <strong aria-label={m.value}>
+                      {Array.from(m.value, (char, i) =>
+                        /[0-9]/.test(char) ? (
+                          <b key={i} className="digit" aria-hidden="true">
+                            <i
+                              style={{ animationDelay: i * 65 + 170 + "ms" }}
+                              data-reel={[1, 2, 3, 4, 5].map((n) => (Number(char) + n) % 10).join("\n")}
+                            >
+                              {char}
+                            </i>
+                          </b>
+                        ) : (
+                          <b aria-hidden="true" key={i}>
+                            {char}
+                          </b>
+                        ),
+                      )}
+                    </strong>
                     <span>{m.label}</span>
                   </div>
                 ))}
@@ -50,7 +67,7 @@ export function ExperienceSection() {
       <div className="background-info">
         <section id="education" data-reveal>
           <div className="kicker mono">Education</div>
-          <GraduationCap size={40} color="var(--blue)" />
+          <GraduationCap size={40} color="var(--accent)" />
           <h3>{EDUCATION.institution}</h3>
           <p>{EDUCATION.degree}</p>
           <span className="tech">{EDUCATION.period}</span>

@@ -1,12 +1,13 @@
 import { siteUrl } from "@/lib/siteUrl";
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import "./orbit.css";
 import { PERSONAL_INFO } from "@/data/portfolioData";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 
 export const viewport: Viewport = {
-  themeColor: "#06080f",
+  themeColor: "#080808",
   colorScheme: "dark",
   width: "device-width",
   initialScale: 1,
@@ -42,7 +43,7 @@ export const metadata: Metadata = {
         url: "/portfolio-preview.jpg",
         width: 1200,
         height: 630,
-        alt: "Venkateswar Reddy, AI Engineer — a trefoil knot drawn with light",
+        alt: "Venkateswar Reddy, AI Engineer — space explorer at an orange sunrise",
       },
     ],
     locale: "en_US",
@@ -86,11 +87,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
         <link
           rel="preload"
-          href="/fonts/instrument-serif.woff2"
+          href="/fonts/anton.woff2"
           as="font"
           type="font/woff2"
           crossOrigin="anonymous"
         />
+        <link rel="preload" as="image" href="/explorer.webp" />
+        <link rel="preload" as="image" href="/caldera.webp" />
       </head>
       <body>
         <a className="skip" href="#projects">

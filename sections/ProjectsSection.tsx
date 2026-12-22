@@ -59,6 +59,8 @@ export function ProjectsSection() {
                     if (e.pointerType !== "mouse") return;
                     const button = e.currentTarget;
                     const rect = button.getBoundingClientRect();
+                    button.style.setProperty("--pointer-x", e.clientX - rect.left + "px");
+                    button.style.setProperty("--pointer-y", e.clientY - rect.top + "px");
                     button.style.setProperty(
                       "--tilt-x",
                       (0.5 - (e.clientY - rect.top) / rect.height) * 8 + "deg",

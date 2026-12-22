@@ -63,7 +63,7 @@ export function Navbar() {
         >
           <svg viewBox="0 0 60 36" fill="currentColor" aria-hidden="true">
             <path d="M0 3h9l7.6 19.2L26 3h9L20 33h-8zM38 3h9c13 0 14 16 3.8 20l6.4 10h-9.7l-8-14.9h6c5.8 0 6-7.6.2-7.6H34.3z" />
-            <path fill="#6e94ff" d="M35 15h8l-9 18h-8z" />
+            <path fill="#ff661d" d="M35 15h8l-9 18h-8z" />
           </svg>
         </a>
         <nav className="desktop-nav" aria-label="Main">

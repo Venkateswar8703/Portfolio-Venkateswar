@@ -81,9 +81,9 @@ const vertex = `
     float shine=pow(light,5.);
     float energy=(.32+.85*depth)*samplePos.w;
     float hue=.5+.5*sin(p.y*.92+p.x*.64+phase*.44);
-    vec3 color=mix(vec3(.105,.22,1.),vec3(.15,.57,1.),hue);
-    color=mix(color,vec3(.47,.28,1.),smoothstep(.3,3.6,-p.y-.3*p.x)*.93);
-    color+=vec3(.49,.51,.38)*shine*depth;
+    vec3 color=mix(vec3(1.,.135,.035),vec3(1.,.6,.14),hue);
+    color=mix(color,vec3(.97,.21,.06),smoothstep(.3,3.6,-p.y-.3*p.x)*.93);
+    color+=vec3(.4,.56,.62)*shine*depth;
     tint=vec4(color,energy*(.59+.48*shine));
     gl_PointSize=max(1.2,(1.08+samplePos.w*1.05+.6*shine)*pixel*perspective);
   }
@@ -114,7 +114,7 @@ export function animateSurface(canvas: HTMLCanvasElement, state: State, force2D 
   const rows = gl ? (small ? 96 : 144) : 64;
   const cols = gl ? (small ? 640 : 1040) : 440;
   const clouds = forms.map((_, i) => samples(rows, cols, i));
-  const weights = [1, 0, 0];
+  const weights = forms.map((_, i) => Number(state.index === i));
   let draw: (time: number, x: number, y: number) => void;
   let dispose = () => {};
   if (gl) {
@@ -193,7 +193,7 @@ export function animateSurface(canvas: HTMLCanvasElement, state: State, force2D 
           (size * (0.239 + 0.04 * weights[1]) * (1 + 0.023 * sin(1.8 * u + 2 * v - z + time * 0.64))) /
           (1 - 0.047 * depth);
         ctx.fillStyle =
-          sin(2 * u - 1.6 * v + 1.2 * z + time) > 0.78 ? "#9ccfff" : yy < -0.5 ? "#7755ff" : "#307cff";
+          sin(2 * u - 1.6 * v + 1.2 * z + time) > 0.78 ? "#ffe7bb" : yy < -0.5 ? "#ff4c22" : "#ff872a";
         ctx.globalAlpha = Math.min(1, Math.max(0.09, 0.62 + depth * 0.21) * at(i + 3));
         ctx.fillRect(size + xx * scale, size - yy * scale, radius, radius);
       }
