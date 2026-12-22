@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { PERSONAL_INFO } from "@/data/portfolioData";
-import { SignatureWorkflow } from "@/components/SignatureWorkflow";
+import { HeroAvatarStage } from "@/components/avatar/HeroAvatarStage";
 import { 
   ArrowRight, 
   Download, 
@@ -154,14 +154,14 @@ export function HeroSection() {
             </motion.div>
           </motion.div>
 
-          {/* Right Column: Signature Agentic Workflow Visual */}
+          {/* Right Column: 3D Interactive AI Avatar & Signature Workflow */}
           <motion.div
             initial={{ opacity: 0, scale: 0.94 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.7, delay: 0.25, ease: "easeOut" }}
-            className="lg:col-span-5 flex flex-col items-center justify-center"
+            className="lg:col-span-5 flex flex-col items-center justify-center w-full"
           >
-            <SignatureWorkflow />
+            <HeroAvatarStage />
           </motion.div>
         </div>
       </div>

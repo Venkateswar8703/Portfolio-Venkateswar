@@ -10,7 +10,7 @@ export interface SpeechOption {
 }
 
 export const GREETINGS = [
-  "Hi there! I'm Venkateswar's AI companion. Move your cursor around, I'll keep an eye on you!",
+  "Hi there! I'm Venkateswar's AI companion. Move your cursor around, I'll track you in real-time!",
   "Hey! Welcome to the portfolio. Venkateswar is an AI Engineer specializing in RAG and Agentic systems.",
   "Hello! Glad you stopped by. Feel free to explore the interactive neural pipelines below!",
   "Greetings! Looking for production-grade AI systems? You're in the right place.",
@@ -43,108 +43,155 @@ export const QUICK_TOPICS: SpeechOption[] = [
   },
 ];
 
+const MALE_VOICE_NAMES = [
+  "google uk english male",
+  "google us english male",
+  "microsoft david",
+  "microsoft guy",
+  "microsoft ryan",
+  "daniel",
+  "alex",
+  "oliver",
+  "george",
+  "richard",
+  "james",
+  "brian",
+  "fred",
+  "male",
+];
+
+const FEMALE_VOICE_NAMES = [
+  "female",
+  "samantha",
+  "zira",
+  "victoria",
+  "karen",
+  "moira",
+  "fiona",
+  "tessa",
+  "jenny",
+  "sonia",
+  "aria",
+  "stephanie",
+  "cathy",
+  "susan",
+  "google uk english female",
+  "google us english female",
+];
+
+function pickBestMaleVoice(voices: SpeechSynthesisVoice[]): SpeechSynthesisVoice | null {
+  if (!voices || voices.length === 0) return null;
+
+  const englishVoices = voices.filter((v) => v.lang.startsWith("en"));
+  const pool = englishVoices.length > 0 ? englishVoices : voices;
+
+  // 1. Search for known male voice keywords
+  for (const nameKeyword of MALE_VOICE_NAMES) {
+    const found = pool.find((v) => {
+      const name = v.name.toLowerCase();
+      const isFemale = FEMALE_VOICE_NAMES.some((f) => name.includes(f));
+      return name.includes(nameKeyword) && !isFemale;
+    });
+    if (found) return found;
+  }
+
+  // 2. Fallback to any voice without female identifiers
+  const nonFemale = pool.find((v) => {
+    const name = v.name.toLowerCase();
+    return !FEMALE_VOICE_NAMES.some((f) => name.includes(f));
+  });
+
+  return nonFemale || pool[0];
+}
+
 export function useAvatarSpeech() {
   const [isSpeaking, setIsSpeaking] = useState<boolean>(false);
   const [isMuted, setIsMuted] = useState<boolean>(false);
   const [currentText, setCurrentText] = useState<string>("");
   const [activeUrl, setActiveUrl] = useState<string | undefined>(undefined);
-  const [hasInteracted, setHasInteracted] = useState<boolean>(false);
-  
+  const timerRef = useRef<ReturnType<typeof setTimeout>>();
+
   const utteranceRef = useRef<SpeechSynthesisUtterance | null>(null);
   const greetingIndexRef = useRef<number>(0);
+  const selectedVoiceRef = useRef<SpeechSynthesisVoice | null>(null);
 
-  // Initialize mute preference from localStorage
-  useEffect(() => {
-    try {
-      const storedMute = localStorage.getItem("avatar_muted");
-      if (storedMute !== null) {
-        setIsMuted(storedMute === "true");
-      }
-    } catch {
-      // Ignore localStorage errors in restricted contexts
-    }
-  }, []);
-
-  const toggleMute = useCallback(() => {
-    setIsMuted((prev) => {
-      const next = !prev;
-      try {
-        localStorage.setItem("avatar_muted", String(next));
-      } catch {}
-      if (next && typeof window !== "undefined" && "speechSynthesis" in window) {
-        window.speechSynthesis.cancel();
-      }
-      return next;
-    });
-  }, []);
-
-  const stop = useCallback(() => {
-    if (typeof window !== "undefined" && "speechSynthesis" in window) {
+  const cancelPlayback = useCallback(() => {
+    clearTimeout(timerRef.current);
+    if (utteranceRef.current) {
+      utteranceRef.current = null;
       window.speechSynthesis.cancel();
     }
-    setIsSpeaking(false);
   }, []);
+
+  useEffect(() => {
+    try {
+      setIsMuted(localStorage.getItem("avatar_muted") === "true");
+    } catch {}
+
+    const synth = window.speechSynthesis;
+    const loadVoices = () => {
+      selectedVoiceRef.current = pickBestMaleVoice(synth.getVoices());
+    };
+    if (synth) {
+      loadVoices();
+      synth.addEventListener("voiceschanged", loadVoices);
+    }
+    return () => {
+      synth?.removeEventListener("voiceschanged", loadVoices);
+      cancelPlayback();
+    };
+  }, [cancelPlayback]);
+
+  const stop = useCallback(() => {
+    cancelPlayback();
+    setIsSpeaking(false);
+  }, [cancelPlayback]);
+
+  const toggleMute = useCallback(() => {
+    const next = !isMuted;
+    setIsMuted(next);
+    if (next) stop();
+    try {
+      localStorage.setItem("avatar_muted", String(next));
+    } catch {}
+  }, [isMuted, stop]);
 
   const speak = useCallback(
     (text: string, actionUrl?: string) => {
-      setHasInteracted(true);
+      stop();
       setCurrentText(text);
       setActiveUrl(actionUrl);
 
-      if (typeof window === "undefined" || !("speechSynthesis" in window)) {
-        // Fallback for environments without SpeechSynthesis: show text bubble and simulate speaking state
-        setIsSpeaking(true);
-        const duration = Math.min(8000, Math.max(2500, text.length * 55));
-        setTimeout(() => setIsSpeaking(false), duration);
-        return;
-      }
-
-      window.speechSynthesis.cancel();
+      const synth = window.speechSynthesis;
+      if (isMuted || !synth || !window.SpeechSynthesisUtterance) return;
 
       const utterance = new SpeechSynthesisUtterance(text);
       utteranceRef.current = utterance;
+      utterance.pitch = 0.88;
+      utterance.rate = 0.96;
+      utterance.lang = "en-US";
+      if (selectedVoiceRef.current) utterance.voice = selectedVoiceRef.current;
 
-      utterance.rate = 1.0;
-      utterance.pitch = 1.05;
-
-      // Select natural English voice if available
-      const voices = window.speechSynthesis.getVoices();
-      const naturalVoice =
-        voices.find(
-          (v) =>
-            v.lang.startsWith("en") &&
-            (v.name.includes("Natural") ||
-              v.name.includes("Google") ||
-              v.name.includes("Samantha") ||
-              v.name.includes("Daniel"))
-        ) || voices.find((v) => v.lang.startsWith("en")) || voices[0];
-
-      if (naturalVoice) {
-        utterance.voice = naturalVoice;
-      }
-
+      // A canceled utterance can finish after its replacement has started.
       utterance.onstart = () => {
-        setIsSpeaking(true);
+        if (utteranceRef.current === utterance) setIsSpeaking(true);
       };
-
-      utterance.onend = () => {
+      utterance.onend = utterance.onerror = () => {
+        if (utteranceRef.current !== utterance) return;
+        clearTimeout(timerRef.current);
+        utteranceRef.current = null;
         setIsSpeaking(false);
       };
 
-      utterance.onerror = () => {
-        setIsSpeaking(false);
-      };
-
-      if (!isMuted) {
-        window.speechSynthesis.speak(utterance);
-      } else {
-        // Muted mode: still animate mouth & show bubble for the estimated duration
-        setIsSpeaking(true);
-        const duration = Math.min(6000, Math.max(2500, text.length * 55));
-        setTimeout(() => setIsSpeaking(false), duration);
+      // Some speech engines never emit an end event after playback is blocked.
+      timerRef.current = setTimeout(stop, Math.max(15000, text.length * 150));
+      try {
+        synth.speak(utterance);
+      } catch {
+        stop();
       }
     },
-    [isMuted]
+    [isMuted, stop]
   );
 
   const triggerNextGreeting = useCallback(() => {
@@ -158,11 +205,9 @@ export function useAvatarSpeech() {
     isMuted,
     currentText,
     activeUrl,
-    hasInteracted,
     speak,
     stop,
     toggleMute,
     triggerNextGreeting,
   };
 }
-

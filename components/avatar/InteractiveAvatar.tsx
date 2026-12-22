@@ -1,10 +1,10 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect } from "react";
 import dynamic from "next/dynamic";
 import { motion, AnimatePresence } from "framer-motion";
+import { useSharedAvatarSpeech } from "./AvatarSpeechProvider";
 import {
-  useAvatarSpeech,
   QUICK_TOPICS,
   SpeechOption,
 } from "@/lib/hooks/useAvatarSpeech";
@@ -13,7 +13,6 @@ import {
   VolumeX,
   Sparkles,
   X,
-  MessageSquare,
   ArrowRight,
   Minimize2,
   Maximize2,
@@ -43,48 +42,47 @@ export function InteractiveAvatar() {
     stop,
     toggleMute,
     triggerNextGreeting,
-  } = useAvatarSpeech();
+  } = useSharedAvatarSpeech();
 
   const [isBubbleOpen, setIsBubbleOpen] = useState(false);
   const [isMinimized, setIsMinimized] = useState(false);
   const [hasHoveredOnce, setHasHoveredOnce] = useState(false);
-  const hoverTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const [isScrolledPastHero, setIsScrolledPastHero] = useState(false);
 
-  // Trigger speech and bubble on cursor hover
-  const handleMouseEnter = () => {
-    if (hoverTimeoutRef.current) clearTimeout(hoverTimeoutRef.current);
+  useEffect(() => {
+    const hero = document.getElementById("hero");
+    if (!hero) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      const pastHero = entry.boundingClientRect.bottom <= 0;
+      setIsScrolledPastHero(pastHero);
+      if (!pastHero) setIsBubbleOpen(false);
+    });
+    observer.observe(hero);
+    return () => observer.disconnect();
+  }, []);
 
-    setIsBubbleOpen(true);
-
-    // Speak a greeting if not already speaking
-    if (!isSpeaking) {
-      if (!hasHoveredOnce) {
-        setHasHoveredOnce(true);
-        triggerNextGreeting();
-      } else {
-        triggerNextGreeting();
-      }
-    }
-  };
-
-  const handleMouseLeave = () => {
-    // Keep bubble open briefly so user can click suggestions
-    hoverTimeoutRef.current = setTimeout(() => {
-      // bubble stays visible until dismissed or user clicks away
-    }, 4000);
+  const closeBubble = () => {
+    setIsBubbleOpen(false);
+    stop();
   };
 
   const handleAvatarClick = () => {
+    setIsMinimized(false);
+    setHasHoveredOnce(true);
     setIsBubbleOpen(true);
-    triggerNextGreeting();
+    if (!isBubbleOpen || !isSpeaking) triggerNextGreeting();
   };
 
   const handleTopicClick = (topic: SpeechOption) => {
     speak(topic.text, topic.actionUrl);
   };
 
+  if (!isScrolledPastHero) {
+    return null;
+  }
+
   return (
-    <div className="fixed bottom-5 right-5 z-50 flex flex-col items-end select-none font-sans">
+    <div className="fixed bottom-5 right-5 z-40 pointer-events-none flex flex-col items-end select-none font-sans">
       {/* Speech Bubble / Dialogue Card */}
       <AnimatePresence>
         {isBubbleOpen && !isMinimized && (
@@ -93,7 +91,7 @@ export function InteractiveAvatar() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 12, scale: 0.92 }}
             transition={{ type: "spring", stiffness: 350, damping: 25 }}
-            className="mb-3 w-80 sm:w-96 rounded-2xl bg-slate-900/90 border border-sky-500/30 p-4 shadow-2xl shadow-sky-950/50 backdrop-blur-xl text-slate-100"
+            className="pointer-events-auto mb-3 w-80 sm:w-96 max-w-[calc(100vw-2.5rem)] max-h-[calc(100dvh-16rem)] overflow-y-auto rounded-2xl bg-slate-900/90 border border-sky-500/30 p-4 shadow-2xl shadow-sky-950/50 backdrop-blur-xl text-slate-100"
           >
             {/* Header */}
             <div className="flex items-center justify-between pb-2.5 mb-2.5 border-b border-slate-800/80">
@@ -105,7 +103,7 @@ export function InteractiveAvatar() {
                   AI Digital Twin
                 </span>
                 {isSpeaking && (
-                  <span className="flex items-center gap-1 ml-1 px-1.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 text-[10px] font-mono">
+                  <span className="hidden sm:flex items-center gap-1 ml-1 px-1.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 text-[10px] font-mono">
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping" />
                     TALKING
                   </span>
@@ -127,7 +125,7 @@ export function InteractiveAvatar() {
                   )}
                 </button>
                 <button
-                  onClick={() => setIsBubbleOpen(false)}
+                  onClick={closeBubble}
                   title="Close dialogue"
                   className="p-1 rounded-lg hover:text-white hover:bg-slate-800 transition-colors"
                   aria-label="Close dialogue"
@@ -148,15 +146,11 @@ export function InteractiveAvatar() {
                 <div className="mt-3">
                   <a
                     href={activeUrl}
-                    onClick={() => {
-                      if (activeUrl.startsWith("#")) {
-                        const target = document.querySelector(activeUrl);
-                        if (target) target.scrollIntoView({ behavior: "smooth" });
-                      }
-                    }}
+                    download={activeUrl === "/resume.pdf"}
+                    onClick={closeBubble}
                     className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-white bg-sky-600 hover:bg-sky-500 transition-colors shadow-sm shadow-sky-500/20"
                   >
-                    <span>Go to section</span>
+                    <span>{activeUrl === "/resume.pdf" ? "Download CV" : "Go to section"}</span>
                     <ArrowRight className="w-3.5 h-3.5" />
                   </a>
                 </div>
@@ -187,9 +181,7 @@ export function InteractiveAvatar() {
       {/* Main Avatar Bubble Container */}
       <motion.div
         layout
-        className="relative group"
-        onMouseEnter={handleMouseEnter}
-        onMouseLeave={handleMouseLeave}
+        className="relative group pointer-events-auto"
       >
         {/* Glow backdrop ring */}
         <div
@@ -201,11 +193,18 @@ export function InteractiveAvatar() {
         />
 
         {/* Avatar Viewport Frame */}
-        <motion.div
+        <motion.button
+          type="button"
+          aria-label="Open avatar dialogue"
+          onPointerEnter={(event) => {
+            if (event.pointerType === "mouse" && !isMinimized && !isBubbleOpen) {
+              handleAvatarClick();
+            }
+          }}
           whileHover={{ scale: 1.05 }}
           whileTap={{ scale: 0.96 }}
           onClick={handleAvatarClick}
-          className={`relative z-10 overflow-hidden rounded-full cursor-pointer border-2 transition-all duration-300 backdrop-blur-md shadow-2xl ${
+          className={`relative block z-10 overflow-hidden rounded-full cursor-pointer border-2 transition-all duration-300 backdrop-blur-md shadow-2xl ${
             isSpeaking
               ? "border-sky-400 shadow-sky-500/40 bg-slate-900/90"
               : "border-sky-500/40 hover:border-sky-400 shadow-slate-950/80 bg-slate-950/90"
@@ -217,12 +216,7 @@ export function InteractiveAvatar() {
             </div>
           ) : (
             <div className="w-full h-full">
-              <Avatar3D
-                isSpeaking={isSpeaking}
-                onPointerEnter={handleMouseEnter}
-                onPointerLeave={handleMouseLeave}
-                onClick={handleAvatarClick}
-              />
+              <Avatar3D isSpeaking={isSpeaking} />
             </div>
           )}
 
@@ -234,7 +228,7 @@ export function InteractiveAvatar() {
               <span className="w-1 h-2 bg-sky-400 rounded-full animate-bounce" />
             </div>
           )}
-        </motion.div>
+        </motion.button>
 
         {/* Small Control Badges */}
         <div className="absolute -top-1 -right-1 z-20 flex items-center gap-1">
@@ -256,6 +250,7 @@ export function InteractiveAvatar() {
           <button
             onClick={(e) => {
               e.stopPropagation();
+              closeBubble();
               setIsMinimized(!isMinimized);
             }}
             title={isMinimized ? "Expand Avatar" : "Minimize"}
@@ -280,7 +275,7 @@ export function InteractiveAvatar() {
               repeatType: "reverse",
               duration: 1.2,
             }}
-            className="absolute right-full top-1/2 -translate-y-1/2 mr-3 px-3 py-1 rounded-lg bg-sky-950/90 border border-sky-500/40 text-[11px] font-mono text-sky-300 whitespace-nowrap shadow-lg shadow-sky-950/50 pointer-events-none"
+            className="hidden sm:block absolute right-full top-1/2 -translate-y-1/2 mr-3 px-3 py-1 rounded-lg bg-sky-950/90 border border-sky-500/40 text-[11px] font-mono text-sky-300 whitespace-nowrap shadow-lg shadow-sky-950/50 pointer-events-none"
           >
             👋 Hover to talk to me!
           </motion.div>

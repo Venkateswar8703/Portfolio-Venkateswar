@@ -522,6 +522,7 @@ export const LEADERSHIP: Leadership[] = [
 
 export const NAV_LINKS = [
   { name: "About", href: "#about" },
+  { name: "Architecture", href: "#architecture" },
   { name: "Experience", href: "#experience" },
   { name: "Projects", href: "#projects" },
   { name: "Skills", href: "#skills" },

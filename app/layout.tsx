@@ -1,3 +1,4 @@
+import { siteUrl } from "@/lib/siteUrl";
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { PERSONAL_INFO } from "@/data/portfolioData";
@@ -5,6 +6,7 @@ import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { BackgroundGrid } from "@/components/BackgroundGrid";
 import { ScrollProgress } from "@/components/ScrollProgress";
+import { AvatarSpeechProvider } from "@/components/avatar/AvatarSpeechProvider";
 import { InteractiveAvatar } from "@/components/avatar/InteractiveAvatar";
 
 export const viewport: Viewport = {
@@ -15,7 +17,7 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://bapuram-venkateswar.vercel.app"),
+  metadataBase: new URL(siteUrl),
   title: `${PERSONAL_INFO.name} | AI Engineer — Generative AI, RAG & Agentic Systems`,
   description:
     "Production-oriented AI Engineer with a mathematics background from NIT Warangal. Specializing in Generative AI, RAG pipelines, LangGraph multi-agent orchestration, multimodal workflows, and scalable FastAPI backend systems.",
@@ -76,8 +78,10 @@ export default function RootLayout({
         <ScrollProgress />
         <BackgroundGrid />
         <Navbar />
-        <main className="flex-1 relative z-10">{children}</main>
-        <InteractiveAvatar />
+        <AvatarSpeechProvider>
+          <main className="flex-1 relative z-10">{children}</main>
+          <InteractiveAvatar />
+        </AvatarSpeechProvider>
         <Footer />
       </body>
     </html>

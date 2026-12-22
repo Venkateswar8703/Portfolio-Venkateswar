@@ -8,18 +8,23 @@ export function ScrollProgress() {
   const [isVisible, setIsVisible] = useState(false);
 
   useEffect(() => {
+    const hero = document.getElementById("hero");
     const handleScroll = () => {
       const totalHeight = document.documentElement.scrollHeight - window.innerHeight;
-      if (totalHeight > 0) {
-        const currentProgress = (window.scrollY / totalHeight) * 100;
-        setScrollProgress(currentProgress);
-        setIsVisible(window.scrollY > 300);
-      }
+      const progress = totalHeight > 0 ? (window.scrollY / totalHeight) * 100 : 0;
+      setScrollProgress(Math.min(100, Math.max(0, progress)));
+      setIsVisible(hero ? hero.getBoundingClientRect().bottom <= 0 : window.scrollY > 300);
     };
 
     window.addEventListener("scroll", handleScroll, { passive: true });
+    // Filtering projects and rotating the phone can change the page height.
+    const observer = new ResizeObserver(handleScroll);
+    observer.observe(document.body);
     handleScroll();
-    return () => window.removeEventListener("scroll", handleScroll);
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+      observer.disconnect();
+    };
   }, []);
 
   const scrollToTop = () => {
@@ -43,12 +48,13 @@ export function ScrollProgress() {
 
       {/* Floating circular scroll-to-top button */}
       <div
-        className={`fixed bottom-6 right-6 z-40 transition-all duration-300 ${
+        className={`fixed bottom-6 left-6 z-40 transition-all duration-300 ${
           isVisible ? "opacity-100 translate-y-0 pointer-events-auto" : "opacity-0 translate-y-4 pointer-events-none"
         }`}
       >
         <button
           type="button"
+          disabled={!isVisible}
           onClick={scrollToTop}
           aria-label="Scroll to top"
           className="relative w-11 h-11 rounded-full bg-slate-900/90 border border-slate-700/80 hover:border-sky-400/60 shadow-xl shadow-black/50 backdrop-blur-md flex items-center justify-center text-slate-300 hover:text-white transition-all group hover:scale-110 active:scale-95"

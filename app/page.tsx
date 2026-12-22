@@ -2,6 +2,7 @@ import React from "react";
 import { HeroSection } from "@/sections/HeroSection";
 import { TechMarquee } from "@/components/TechMarquee";
 import { AboutSection } from "@/sections/AboutSection";
+import { ArchitectureSection } from "@/sections/ArchitectureSection";
 import { ExperienceSection } from "@/sections/ExperienceSection";
 import { ProjectsSection } from "@/sections/ProjectsSection";
 import { SkillsSection } from "@/sections/SkillsSection";
@@ -15,6 +16,7 @@ export default function HomePage() {
       <HeroSection />
       <TechMarquee />
       <AboutSection />
+      <ArchitectureSection />
       <ExperienceSection />
       <ProjectsSection />
       <SkillsSection />

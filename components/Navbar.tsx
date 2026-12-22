@@ -15,7 +15,7 @@ export function Navbar() {
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 20);
 
-      const sectionIds = ["hero", "about", "experience", "projects", "skills", "education", "achievements", "contact"];
+      const sectionIds = ["hero", "about", "architecture", "experience", "projects", "skills", "education", "achievements", "contact"];
       const scrollPosition = window.scrollY + 200;
 
       for (const id of sectionIds) {
@@ -80,7 +80,7 @@ export function Navbar() {
         </Link>
 
         {/* Desktop Nav Links with Sliding Active Indicator */}
-        <nav className="hidden lg:flex items-center gap-1 bg-slate-900/70 border border-slate-800/80 rounded-full p-1.5 backdrop-blur-xl shadow-inner">
+        <nav className="hidden xl:flex items-center gap-1 bg-slate-900/70 border border-slate-800/80 rounded-full p-1.5 backdrop-blur-xl shadow-inner">
           {NAV_LINKS.map((link) => {
             const isActive = activeSection === link.href.replace("#", "");
             return (
@@ -134,12 +134,12 @@ export function Navbar() {
         </div>
 
         {/* Mobile Menu Button */}
-        <div className="flex lg:hidden items-center gap-2">
+        <div className="flex xl:hidden items-center gap-2">
           <a
             href={PERSONAL_INFO.resumePath}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium text-sky-400 bg-sky-950/40 border border-sky-800/40"
+            className="inline-flex sm:hidden items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium text-sky-400 bg-sky-950/40 border border-sky-800/40"
           >
             <FileText className="w-3.5 h-3.5" />
             <span>CV</span>
@@ -165,7 +165,7 @@ export function Navbar() {
             animate={{ opacity: 1, height: "auto" }}
             exit={{ opacity: 0, height: 0 }}
             transition={{ duration: 0.25, ease: "easeInOut" }}
-            className="lg:hidden border-b border-slate-800 bg-[#070a12]/95 backdrop-blur-2xl px-4 pt-3 pb-6 space-y-2 overflow-hidden"
+            className="xl:hidden border-b border-slate-800 bg-[#070a12]/95 backdrop-blur-2xl px-4 pt-3 pb-6 space-y-2 max-h-[calc(100dvh-5rem)] overflow-y-auto"
           >
             <div className="grid grid-cols-2 gap-2 pt-2">
               {NAV_LINKS.map((link) => {

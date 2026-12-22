@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Send, CheckCircle2, AlertCircle, Loader2, Mail, Copy, Check } from "lucide-react";
 import { PERSONAL_INFO } from "@/data/portfolioData";
@@ -15,12 +15,20 @@ export function ContactForm() {
   });
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error" | "unconfigured">("idle");
   const [responseMessage, setResponseMessage] = useState<string>("");
-  const [copiedEmail, setCopiedEmail] = useState(false);
+  const [copyStatus, setCopyStatus] = useState<"idle" | "copied" | "failed">("idle");
+  const copyTimer = useRef<ReturnType<typeof setTimeout>>();
 
-  const handleCopyEmail = () => {
-    navigator.clipboard.writeText(PERSONAL_INFO.email);
-    setCopiedEmail(true);
-    setTimeout(() => setCopiedEmail(false), 2000);
+  useEffect(() => () => clearTimeout(copyTimer.current), []);
+
+  const handleCopyEmail = async () => {
+    clearTimeout(copyTimer.current);
+    try {
+      await navigator.clipboard.writeText(PERSONAL_INFO.email);
+      setCopyStatus("copied");
+      copyTimer.current = setTimeout(() => setCopyStatus("idle"), 2000);
+    } catch {
+      setCopyStatus("failed");
+    }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -56,7 +64,7 @@ export function ContactForm() {
 
   return (
     <SpotlightCard className="p-6 sm:p-8">
-      <div className="flex items-center justify-between pb-4 mb-6 border-b border-slate-800">
+      <div className="flex items-center justify-between flex-wrap gap-3 pb-4 mb-6 border-b border-slate-800">
         <div>
           <h3 className="text-xl font-bold text-white tracking-tight">Direct Transmission</h3>
           <p className="text-xs text-slate-400 mt-0.5">Send a project briefing or interview inquiry</p>
@@ -69,10 +77,16 @@ export function ContactForm() {
           className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-mono text-slate-300 bg-slate-800/80 hover:bg-slate-700 transition-colors border border-slate-700/80 shadow-sm"
           title="Copy Email Address"
         >
-          {copiedEmail ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5 text-sky-400" />}
-          <span>{copiedEmail ? "Copied" : "Copy Email"}</span>
+          {copyStatus === "copied" ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5 text-sky-400" />}
+          <span>{copyStatus === "copied" ? "Copied" : "Copy Email"}</span>
         </motion.button>
       </div>
+
+      {copyStatus === "failed" && (
+        <p role="status" className="mb-4 text-sm text-slate-300">
+          Copy this address manually <span className="select-all break-all text-sky-300">{PERSONAL_INFO.email}</span>
+        </p>
+      )}
 
       <form onSubmit={handleSubmit} className="space-y-4">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
