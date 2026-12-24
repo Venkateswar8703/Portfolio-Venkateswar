@@ -1,3 +1,4 @@
+import { MotionHeading } from "@/components/MotionHeading";
 import type { CSSProperties } from "react";
 import { SKILL_CATEGORIES } from "@/data/portfolioData";
 import { Braces, BrainCircuit, Cloud, Cpu, Film, Plus, Search, Workflow } from "lucide-react";
@@ -63,10 +64,7 @@ export function SkillsSection() {
       <div className="shell split">
         <div data-reveal>
           <div className="kicker mono">04 / Skills</div>
-          <h2>
-            Tools of <br />
-            the <em>trade.</em>
-          </h2>
+          <MotionHeading text={"Tools of\nthe"} accent="trade." />
           <Gyroscope />
         </div>
         <div className="skill-list" data-reveal>

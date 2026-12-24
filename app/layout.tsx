@@ -2,6 +2,7 @@ import { siteUrl } from "@/lib/siteUrl";
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import "./orbit.css";
+import "./motion.css";
 import { PERSONAL_INFO } from "@/data/portfolioData";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";

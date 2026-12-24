@@ -1,5 +1,6 @@
 "use client";
 
+import { MotionHeading } from "@/components/MotionHeading";
 import { useState } from "react";
 import { Github, Minus, Plus } from "lucide-react";
 import { PROJECTS, type Project } from "@/data/portfolioData";
@@ -30,9 +31,7 @@ export function ProjectsSection() {
         <div className="work-head" data-reveal>
           <div>
             <div className="kicker mono">02 / Portfolio</div>
-            <h2>
-              Selected <em>work.</em>
-            </h2>
+            <MotionHeading text={"Selected"} accent="work." />
           </div>
           <div className="filters" role="group" aria-label="Filter projects">
             {categories.map((c) => (

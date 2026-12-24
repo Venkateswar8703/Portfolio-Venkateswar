@@ -1,5 +1,6 @@
 "use client";
 
+import { MotionHeading } from "@/components/MotionHeading";
 import { useState } from "react";
 import dynamic from "next/dynamic";
 import { AudioLines, Braces, Files, ScanLine, ShieldCheck, Split, Volume2, VolumeX } from "lucide-react";
@@ -99,10 +100,7 @@ export function AboutSection() {
       <div className="split" data-reveal>
         <div>
           <div className="kicker mono">01 / About me</div>
-          <h2>
-            From maths <br />
-            to <em>machines.</em>
-          </h2>
+          <MotionHeading text={"From maths\nto"} accent="machines." />
         </div>
         <div className="bio">
           <p>

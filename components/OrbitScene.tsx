@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { flightTrack } from "@/lib/flight";
 
 // The scene is layered, so the horizon, orbital instruments, and foreground
 // move at different rates without changing the shape of the portrait.
@@ -10,13 +11,14 @@ export function OrbitScene({ paused }: { paused: boolean }) {
   useEffect(() => {
     const canvas = field.current!;
     const hero = canvas.closest("section")!;
+    const disposeFlight = flightTrack(hero, paused);
     if (paused) {
       ["--sky-offset", "--pilot-offset", "--orbit-offset", "--glint"].forEach((prop) =>
         hero.style.removeProperty(prop),
       );
     }
     const ctx = canvas.getContext("2d");
-    if (!ctx) return;
+    if (!ctx) return disposeFlight;
     let seed = 1093;
     const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
     const stars = Array.from({ length: 410 }, () => ({
@@ -52,14 +54,19 @@ export function OrbitScene({ paused }: { paused: boolean }) {
     function move(e: PointerEvent) {
       if (e.pointerType !== "mouse" || paused) return;
       goalX = e.clientX / w - 0.5;
-      goalY = (e.clientY + window.scrollY) / h - 0.5;
+      goalY = e.clientY / h - 0.5;
     }
     function leave() {
       goalX = goalY = 0;
     }
     function draw(now: number) {
       raf = 0;
-      if (!visible || document.hidden) return;
+      if (
+        !visible ||
+        document.hidden ||
+        (hero.classList.contains("flying") && window.scrollY > h * 0.23 + Math.max(h - innerHeight, 0))
+      )
+        return;
       const dt = Math.min(0.06, (now - last) * 0.001);
       if (dt < 0.022 && !paused) {
         wake();
@@ -71,7 +78,7 @@ export function OrbitScene({ paused }: { paused: boolean }) {
         ease = 1 - Math.exp(-dt * 5);
       x += (goalX - x) * ease;
       y += (goalY - y) * ease;
-      const scroll = paused ? 0 : Math.max(0, Math.min(window.scrollY, h));
+      const scroll = paused ? 0 : Math.min(window.scrollY, h) * 0.22;
       // Let the parallax settle so a stationary pointer stops invalidating styles.
       if (Math.abs(goalX - x) < 0.0001) x = goalX;
       if (Math.abs(goalY - y) < 0.0001) y = goalY;
@@ -134,7 +141,7 @@ export function OrbitScene({ paused }: { paused: boolean }) {
         );
         hero.style.setProperty(
           "--pilot-offset",
-          `translate3d(${x * 27}px,${y * 20 + scroll * 0.04}px,0)`,
+          `translate3d(${x * 32 + 4 * Math.sin(t * 0.58)}px,${y * 23 + scroll * 0.04 + 7 * Math.sin(t * 0.93)}px,0)`,
         );
         hero.style.setProperty("--glint", String(1 + x * 0.95));
         wake();
@@ -151,14 +158,17 @@ export function OrbitScene({ paused }: { paused: boolean }) {
     const sizeObserver = new ResizeObserver(resize);
     observer.observe(hero);
     sizeObserver.observe(canvas);
+    window.addEventListener("scroll", wake, { passive: true });
     hero.addEventListener("pointermove", move);
     hero.addEventListener("pointerleave", leave);
     document.addEventListener("visibilitychange", wake);
     resize();
     return () => {
+      disposeFlight();
       cancelAnimationFrame(raf);
       sizeObserver.disconnect();
       observer.disconnect();
+      window.removeEventListener("scroll", wake);
       hero.removeEventListener("pointermove", move);
       hero.removeEventListener("pointerleave", leave);
       document.removeEventListener("visibilitychange", wake);
@@ -166,35 +176,41 @@ export function OrbitScene({ paused }: { paused: boolean }) {
   }, [paused]);
 
   return (
-    <>
-      <div className="terrain" aria-hidden="true" />
-      <div className="orbital-stage" aria-hidden="true">
-        <div className="orbit-position">
-          <div className="solar-ring" />
-          <svg className="astrolabe" viewBox="-330 -330 660 660" fill="none" stroke="currentColor">
-            <g className="ring-fast">
-              <circle r="251" strokeWidth="2" strokeDasharray="22 390 112 88 5 5 5 5 5 183" />
-              <circle r="274" opacity=".8" strokeDasharray="1 6" strokeWidth="5" />
-              <circle cy="-251" r="4" fill="#ffd48a" className="satellite" />
-              <circle cx="274" r="4" fill="currentColor" />
-            </g>
-            <g className="ring-slow">
-              <circle r="297" opacity=".34" strokeWidth=".9" />
-              <circle r="297" strokeWidth="3" strokeDasharray="60 410 18 465 78 200 4 6 4 6 4 610" />
-              <circle r="317" opacity=".62" strokeWidth="9" strokeDasharray="1 48.8" />
-              <circle cx="-297" r="5" stroke="none" fill="currentColor" className="satellite" />
-              <circle cx="-297" r="10" opacity=".65" />
-            </g>
-          </svg>
-        </div>
-        <div className="pilot-position">
-          <div className="explorer">
-            <div className="sun-flare" />
-            <div className="visor-reflection" />
+    <div className="flight-track" aria-hidden="true">
+      <div className="flight-lens">
+        <div className="flight-camera">
+          <div className="terrain" aria-hidden="true" />
+          <div className="orbital-stage" aria-hidden="true">
+            <div className="orbit-position">
+              <div className="solar-ring" />
+              <svg className="astrolabe" viewBox="-330 -330 660 660" fill="none" stroke="currentColor">
+                <g className="ring-fast">
+                  <circle r="251" strokeWidth="2" strokeDasharray="22 390 112 88 5 5 5 5 5 183" />
+                  <circle r="274" opacity=".8" strokeDasharray="1 6" strokeWidth="5" />
+                  <circle cy="-251" r="4" fill="#ffd48a" className="satellite" />
+                  <circle cx="274" r="4" fill="currentColor" />
+                </g>
+                <g className="ring-slow">
+                  <circle r="297" opacity=".34" strokeWidth=".9" />
+                  <circle r="297" strokeWidth="3" strokeDasharray="60 410 18 465 78 200 4 6 4 6 4 610" />
+                  <circle r="317" opacity=".62" strokeWidth="9" strokeDasharray="1 48.8" />
+                  <circle cx="-297" r="5" stroke="none" fill="currentColor" className="satellite" />
+                  <circle cx="-297" r="10" opacity=".65" />
+                </g>
+              </svg>
+            </div>
+            <div className="pilot-position">
+              <div className="explorer">
+                <div className="sun-flare" />
+                <div className="visor-reflection" />
+              </div>
+            </div>
           </div>
         </div>
+        <canvas aria-hidden="true" className="starfield" ref={field} />
+        <canvas className="flyby" />
+        <canvas className="planet" />
       </div>
-      <canvas aria-hidden="true" className="starfield" ref={field} />
-    </>
+    </div>
   );
 }

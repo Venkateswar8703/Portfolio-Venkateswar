@@ -1,3 +1,4 @@
+import { Comet } from "@/components/Comet";
 import { HeroSection } from "@/sections/HeroSection";
 import { AboutSection } from "@/sections/AboutSection";
 import { ProjectsSection } from "@/sections/ProjectsSection";
@@ -16,6 +17,7 @@ export default function HomePage() {
       <ExperienceSection />
       <SkillsSection />
       <ContactSection />
+      <Comet />
     </>
   );
 }

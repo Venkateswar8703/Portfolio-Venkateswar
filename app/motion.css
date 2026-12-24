@@ -1,0 +1,493 @@
+/* The hero copy stays in document flow. The camera travels behind it. */
+.flight-track,
+.flight-camera,
+.flyby,
+.planet {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.flight-lens {
+  position: sticky;
+  top: 0;
+  height: 100%;
+  overflow: hidden;
+  isolation: isolate;
+}
+.flyby,
+.planet {
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+}
+.intro:not(.flying) :is(.flyby, .planet) {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) and (min-height: 540px) {
+  /* Reserve the full scroll distance before hydration so direct section
+     links land at the same position with or without an initialized scene. */
+  .intro:not(.paused) .flight-lens {
+    height: calc(100% - 57svh);
+  }
+  .intro:not(.paused):after {
+    content: "";
+    display: block;
+    height: 57svh;
+  }
+  .intro.flying .intro-copy {
+    opacity: calc(1 - var(--depart, 0));
+    translate: calc(var(--depart, 0) * -5vw) 0;
+  }
+  .intro.flying .name-line:last-child {
+    translate: calc(var(--depart, 0) * -1.4vw) 0;
+  }
+  .intro.flying .hero-foot,
+  .intro.flying .scene-space {
+    opacity: var(--controls, 1);
+  }
+  @media (max-width: 720px) {
+    .intro.flying .intro-copy,
+    .intro.flying .hero-foot {
+      translate: 0 calc(var(--distance, 0px) + var(--depart, 0) * 23svh);
+    }
+    .intro.flying .intro-copy::before {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      inset: -32% -12vw -56%;
+      background: linear-gradient(transparent, #030303 35%);
+      opacity: calc(var(--depart, 0) * 1.6);
+    }
+    .intro.flying .name-line:last-child {
+      translate: none;
+    }
+  }
+  .intro.flying .departed :is(.hero-foot, .intro-copy, .scene-space) {
+    pointer-events: none;
+  }
+  .intro.flying .intro-copy:has(:focus-visible),
+  .intro.flying .hero-foot:has(:focus-visible),
+  .intro.flying .scene-space:has(:focus-visible) {
+    opacity: 1;
+    translate: none;
+  }
+  .intro.flying .intro-copy:has(:focus-visible) .name-line:last-child {
+    translate: none;
+  }
+}
+
+/* Each heading unfolds at the reader's pace. */
+.word {
+  display: inline-block;
+  white-space: nowrap;
+  padding: 0.035em 0.015em;
+  margin: -0.035em -0.015em;
+  overflow: clip;
+  vertical-align: bottom;
+  perspective: 520px;
+}
+.word > span {
+  display: inline-block;
+  transform-origin: 50% 95%;
+}
+@keyframes unfold {
+  0% {
+    transform: translate3d(0, 109%, 0) rotateX(-68deg) rotate(8deg);
+    opacity: 0.1;
+  }
+  100% {
+    transform: none;
+    opacity: 1;
+  }
+}
+@keyframes dock {
+  0% {
+    transform: perspective(1300px) translate3d(var(--entry), 72px, -190px) rotateY(var(--yaw))
+      rotateX(10deg);
+    opacity: 0.14;
+  }
+  100% {
+    transform: none;
+    opacity: 1;
+  }
+}
+@keyframes approach {
+  from {
+    translate: 0 42px;
+    scale: 0.86;
+    opacity: 0.35;
+  }
+  to {
+    translate: 0;
+    scale: 1;
+    opacity: 1;
+  }
+}
+@keyframes path-fill {
+  from {
+    scale: 1 0;
+  }
+  to {
+    scale: 1 1;
+  }
+}
+@keyframes trajectory {
+  from {
+    top: 0;
+  }
+  to {
+    top: 100%;
+  }
+}
+@keyframes gyro-camera {
+  0% {
+    rotate: -53deg;
+    scale: 0.74;
+  }
+  58% {
+    rotate: 6deg;
+    scale: 1;
+  }
+  100% {
+    rotate: 52deg;
+    scale: 0.87;
+  }
+}
+@keyframes panel-in {
+  from {
+    opacity: 0.38;
+    translate: 0 48px;
+    rotate: x 12deg;
+  }
+  to {
+    opacity: 1;
+    translate: 0;
+    rotate: x 0deg;
+  }
+}
+@keyframes enter-from-right {
+  from {
+    opacity: 0.2;
+    translate: 45px 18px;
+  }
+  to {
+    opacity: 1;
+    translate: none;
+  }
+}
+@keyframes pop-up {
+  from {
+    opacity: 0.2;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .intro:not(.paused) ~ * .revealed .word > span {
+    animation: unfold 0.74s cubic-bezier(0.17, 0.74, 0.12, 1) calc(var(--i) * 0.03s) backwards;
+  }
+  .name-line > span {
+    transition:
+      translate 0.48s cubic-bezier(0.2, 0.7, 0.2, 1),
+      color 0.42s;
+  }
+  @media (hover: hover) {
+    .intro:not(.paused) .name-line > span:hover {
+      color: #ffa063;
+      translate: 0 -0.052em;
+      transition-duration: 0.14s;
+    }
+    .name-line > span:has(+ span:hover),
+    .name-line > span:hover + span {
+      translate: 0 0.036em;
+    }
+  }
+  .desktop-nav a,
+  .nav-actions a svg,
+  .contact-links a svg,
+  .action svg,
+  .footer a svg {
+    transition:
+      translate 0.26s ease-out,
+      rotate 0.37s ease-out,
+      color 0.25s;
+  }
+  .desktop-nav a:hover {
+    translate: 0 -3px;
+  }
+  .social:hover svg,
+  .contact-links a:hover svg,
+  .footer a:hover svg {
+    translate: 0 -3px;
+    rotate: -12deg;
+  }
+  .action:hover svg {
+    rotate: -12deg;
+    translate: 0 -2px;
+  }
+  .action[href="#projects"]:hover svg {
+    rotate: 90deg;
+  }
+  .revealed .contact-links a {
+    animation: pop-up 0.72s ease-out backwards;
+  }
+  .revealed .contact-links a:nth-child(2) {
+    animation-delay: 0.09s;
+  }
+  .revealed .contact-links a:nth-child(3) {
+    animation-delay: 0.18s;
+  }
+  .contact-form.revealed label {
+    animation: pop-up 0.65s ease-out backwards;
+  }
+  .contact-form.revealed label:nth-child(2) {
+    animation-delay: 0.08s;
+  }
+  .contact-form.revealed label:nth-child(3) {
+    animation-delay: 0.16s;
+  }
+  .contact-form.revealed label:nth-child(4) {
+    animation-delay: 0.24s;
+  }
+  .work,
+  .toolkit {
+    overflow-x: clip;
+  }
+  .project {
+    --entry: -7vw;
+    --yaw: 16deg;
+    transform-origin: 50% 75%;
+  }
+  .project:nth-child(even) {
+    --entry: 7vw;
+    --yaw: -16deg;
+  }
+  .project:focus-within {
+    animation: none;
+  }
+  @supports (animation-timeline: view()) {
+    .intro:not(.paused) ~ * h2 {
+      view-timeline-name: --title;
+    }
+    .intro:not(.paused) ~ * .revealed .word > span {
+      animation: unfold linear both;
+      animation-timeline: --title;
+      animation-range: cover calc(1% + var(--i) * 0.39%) cover calc(12% + var(--i) * 0.48%);
+    }
+    .intro:not(.paused) ~ .work .project:not(:focus-within) {
+      animation: dock linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 67%;
+    }
+    .intro:not(.paused) ~ * .pipeline:not(:focus-within) {
+      animation: approach linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 55%;
+    }
+    .intro:not(.paused) ~ .toolkit .gyro {
+      animation: gyro-camera linear both;
+      animation-timeline: view();
+    }
+    .intro:not(.paused) ~ .toolkit .skill-list details:not(:focus-within) {
+      animation: enter-from-right linear both;
+      animation-timeline: view();
+      animation-range: cover 0% cover 14%;
+    }
+    .intro:not(.paused) ~ * .role > div {
+      animation: panel-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 68%;
+    }
+    .intro:not(.paused) ~ * .roles {
+      position: relative;
+      view-timeline-name: --career;
+    }
+    .intro:not(.paused) ~ * .roles::before,
+    .intro:not(.paused) ~ * .roles::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -2.7vw;
+      animation: path-fill linear both;
+      animation-timeline: --career;
+      animation-range: cover 27% cover 81%;
+    }
+    .intro:not(.paused) ~ * .roles::before {
+      height: 100%;
+      width: 1px;
+      background: linear-gradient(#ff6e2329, #ff7a32);
+      transform-origin: top;
+    }
+    .intro:not(.paused) ~ * .roles::after {
+      animation-name: trajectory;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      translate: -2.5px -50%;
+      background: #fff1c6;
+      box-shadow:
+        0 0 5px 2px #ff712e,
+        0 0 15px 4px #ff520078;
+    }
+  }
+}
+
+/* The sun crosses the horizon again beneath the contact form. */
+.contact {
+  padding-bottom: clamp(158px, 14vw, 232px);
+  background: linear-gradient(#080808, #0b0908 64%, #170c07);
+}
+.homecoming,
+.night-sky {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+}
+.homecoming canvas {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: clamp(255px, 23vw, 410px);
+  mask-image: linear-gradient(transparent, black 48%);
+}
+.night-sky {
+  background:
+    radial-gradient(1.35px 1.35px at 68% 32%, #fff9e5 45%, transparent 72%) 0 0/187px 169px,
+    radial-gradient(1px 1px at 22% 68%, #ffc089 52%, transparent 80%) 0 0/87px 101px,
+    radial-gradient(1px 1px at 40% 18%, #ffe9ce 47%, transparent 84%) 0 0/103px 61px,
+    radial-gradient(2px 2px at 75% 12%, #ffce90 42%, transparent 83%) 0 0/309px 260px;
+  mask-image: linear-gradient(140deg, black, transparent 46%, black 80%);
+  opacity: 0.35;
+  animation: constellation 5s ease-in-out infinite alternate;
+  animation-play-state: var(--ambient, running);
+}
+.homecoming i {
+  position: absolute;
+  width: clamp(74px, 10vw, 174px);
+  height: 1px;
+  left: 38%;
+  top: 12%;
+  rotate: -32deg;
+  background: linear-gradient(90deg, #ffeaaf, #ff8f4ab0 11%, transparent);
+  animation: falling 9s ease-in-out infinite;
+  animation-play-state: var(--ambient, running);
+}
+.homecoming i:nth-of-type(2) {
+  left: 12%;
+  top: 62%;
+  animation-delay: -3s;
+}
+.homecoming i:nth-of-type(3) {
+  left: 83%;
+  top: 24%;
+  animation-delay: -6s;
+}
+.homecoming.sky-fallback:before {
+  content: "";
+  position: absolute;
+  left: -54vw;
+  bottom: calc(106px - 160vw);
+  width: 160vw;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 2px solid #ffdca9;
+  box-shadow:
+    0 0 8px #ffe38b,
+    0 0 46px #ff670f,
+    inset 0 0 29px #fe610d;
+  background: #080808;
+}
+@keyframes constellation {
+  from {
+    opacity: 0.18;
+    translate: 0 -3px;
+  }
+  to {
+    opacity: 0.6;
+    translate: -6px 4px;
+  }
+}
+@keyframes falling {
+  0% {
+    opacity: 0;
+    transform: translateX(115%);
+  }
+  6% {
+    opacity: 0.9;
+  }
+  17%,
+  100% {
+    opacity: 0;
+    transform: translateX(-118%);
+  }
+}
+
+.comet {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  overflow: hidden;
+  pointer-events: none;
+  mix-blend-mode: screen;
+}
+.comet i {
+  position: absolute;
+  top: 1px;
+  left: 1px;
+  height: 1.6px;
+  width: 1px;
+  background: #ff823b;
+  box-shadow: 0 0 6px #ff6905;
+  transform-origin: left center;
+}
+.comet i:first-child {
+  background: #ffeab9;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .flight-camera {
+    animation: pull-back 1.85s cubic-bezier(0.18, 0.72, 0.15, 1) backwards;
+  }
+  .intro:not(.paused) .orbit-position:before {
+    content: "";
+    position: absolute;
+    inset: 8%;
+    border-radius: 100%;
+    background: conic-gradient(transparent 84%, #ff651d11 94%, #ff9c4540 99.8%, transparent);
+    mask-image: radial-gradient(closest-side, transparent 82%, black 87%, transparent 99%);
+    animation: orbit 8s linear infinite;
+  }
+}
+@keyframes pull-back {
+  0% {
+    scale: 1.52;
+  }
+  100% {
+    scale: 1;
+  }
+}
+
+/* Keep the camera on the compositor and suspend the instruments during the zoom. */
+.intro.flying:not(.out-of-view) .flight-camera {
+  will-change: transform, opacity;
+  contain: strict;
+}
+.intro.flying:not(.out-of-view) :is(.orbital-stage, .explorer, .terrain, .astrolabe, .solar-ring) {
+  will-change: transform;
+}
+.accelerating .flight-camera *,
+.accelerating .flight-camera *:before {
+  animation-play-state: paused;
+}
+.accelerating .satellite {
+  filter: none;
+}
+:root:has(.intro:not(.out-of-view) .accelerating) .topbar.stuck {
+  backdrop-filter: none;
+  background: rgb(8 8 8 / 96%);
+}

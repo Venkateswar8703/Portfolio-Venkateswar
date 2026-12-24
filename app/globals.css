@@ -1037,23 +1037,6 @@ details[open] > :not(summary) {
   isolation: isolate;
   overflow: hidden;
 }
-.contact-wave {
-  position: absolute;
-  bottom: -3%;
-  width: 66%;
-  height: 24%;
-  left: -5%;
-  z-index: -1;
-  stroke: #ff722c;
-  stroke-width: 0.75;
-  opacity: 0.32;
-  mask-image: linear-gradient(90deg, black 5%, transparent 90%);
-}
-@media (max-width: 949px) {
-  .contact-wave {
-    display: none;
-  }
-}
 @media (min-width: 950px) {
   .toolkit .split > div:first-child {
     align-self: start;
@@ -1062,9 +1045,6 @@ details[open] > :not(summary) {
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .contact-wave {
-    animation: drift 12s ease-in-out infinite alternate;
-  }
   .project-art {
     transform: perspective(960px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
     transition: transform 0.32s ease-out;
@@ -1108,14 +1088,6 @@ details[open] > :not(summary) {
   to {
     opacity: 1;
     transform: none;
-  }
-}
-@keyframes drift {
-  from {
-    transform: translateX(-8%) rotate(-3deg);
-  }
-  to {
-    transform: translateX(6%) rotate(3deg);
   }
 }
 @media (prefers-reduced-motion: reduce) {

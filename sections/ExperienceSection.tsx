@@ -1,3 +1,4 @@
+import { MotionHeading } from "@/components/MotionHeading";
 import { ChevronDown, GraduationCap } from "lucide-react";
 import { EXPERIENCES, EDUCATION, ACHIEVEMENTS, LEADERSHIP } from "@/data/portfolioData";
 
@@ -6,9 +7,7 @@ export function ExperienceSection() {
     <section id="experience" className="section shell">
       <div data-reveal>
         <div className="kicker mono">03 / Experience</div>
-        <h2>
-          Where I’ve <em>worked.</em>
-        </h2>
+        <MotionHeading text={"Where I’ve"} accent="worked." />
       </div>
       <div className="roles">
         {EXPERIENCES.map((role, i) => (
